@@ -1,0 +1,38 @@
+services:
+  mongodb:
+    image: mongo:6
+    container_name: mongo_service
+    restart: always
+    volumes:
+      - db_data:/app
+    networks:
+      - flask_net
+    healthcheck:
+      test: ["CMD","mongosh","--eval","db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+      start_period: 10s
+
+  frontend:
+    build: ./frontend
+    container_name: frontend_service
+    restart: always
+    volumes:
+      - ./frontend:/app
+    networks:
+      - flask_net   
+
+  backend:
+    build: ./backend
+    container_name: backend_service
+    restart: always
+    volumes:
+      - ./backend:/app
+    networks:
+      - flask_net      
+
+volumes:
+  db_data:
+networks:
+  flask_net:        
